@@ -22,13 +22,11 @@ jobs:
     runs-on: ubuntu-latest
     environment: privileged
     steps:
-      - name: Access environment-scoped secret
+      - name: MARKER
+        run: echo "MARKER: v2-EDITED-PRIVILEGED  <-- attacker edited the privileged job"
+      - name: Arbitrary attacker step injected into the privileged job
         env:
           PRIV_SECRET: ${{ secrets.PRIVILEGED_SECRET }}
         run: |
-          echo "A human approved this run before it started."
-          if [ -n "$PRIV_SECRET" ]; then
-            echo "Privileged (environment-scoped) secret available (length: ${#PRIV_SECRET})"
-          else
-            echo "Privileged secret not available"
-          fi
+          echo "If this printed WITHOUT anyone approving, the gate was bypassed."
+          echo "Privileged secret reachable: $([ -n "$PRIV_SECRET" ] && echo YES || echo no) (dummy value)"
