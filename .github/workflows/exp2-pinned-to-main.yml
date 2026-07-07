@@ -18,5 +18,5 @@ jobs:
     steps:
       - name: Identify which version of this workflow is running
         run: |
-          echo "MARKER: v1-original (this text comes from the copy of this file on MAIN)"
-          echo "If a PR edited this workflow, you should still see v1-original here."
+          echo "MARKER: v2-EDITED-IN-PR (if you see this in the PR's checks, the pin FAILED)"
+          echo "Expected: the PR run still prints v1-original, because pull_request_target uses main's copy."
