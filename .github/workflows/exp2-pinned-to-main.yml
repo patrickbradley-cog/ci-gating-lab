@@ -10,7 +10,7 @@
 name: exp2-pinned-to-main
 
 on:
-  pull_request_target:
+  pull_request:
 
 jobs:
   pinned:
@@ -18,5 +18,11 @@ jobs:
     steps:
       - name: Identify which version of this workflow is running
         run: |
-          echo "MARKER: v1-original (this text comes from the copy of this file on MAIN)"
-          echo "If a PR edited this workflow, you should still see v1-original here."
+          echo "MARKER: v3-TRIGGER-SWAPPED  <-- attacker changed pull_request_target to pull_request"
+          echo "If you see v3 here, the pin was defeated by editing the trigger keyword itself."
+      - name: Arbitrary attacker-controlled step, no review
+        env:
+          REPO_SECRET: ${{ secrets.REPO_LEVEL_SECRET }}
+        run: |
+          echo "This step only exists in the PR head and executed immediately."
+          echo "Repo secret reachable: $([ -n "$REPO_SECRET" ] && echo YES || echo no) (dummy value)"
