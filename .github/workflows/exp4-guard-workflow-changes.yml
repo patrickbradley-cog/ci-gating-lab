@@ -1,0 +1,39 @@
+# EXPERIMENT 4 — In-repo guard: fail PRs that touch CI definitions
+#
+# A guard job diffs the PR and fails if any file under .github/workflows/
+# changed, so downstream jobs (via `needs:`) never run on such PRs.
+#
+# KNOWN GAP (this is the point of the experiment): the guard itself is a
+# workflow file in the same repo, so a PR can edit/delete the guard in the
+# same push. In-repo guards are NOT fail-safe. To make the guard tamper-proof
+# it must live OUTSIDE the repo: org-level "required workflows" via rulesets
+# (GitHub Enterprise) — see README.
+name: exp4-guard-workflow-changes
+
+on:
+  pull_request:
+
+jobs:
+  guard:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Fail if PR modifies CI definition files
+        run: |
+          BASE="${{ github.event.pull_request.base.sha }}"
+          HEAD="${{ github.event.pull_request.head.sha }}"
+          CHANGED=$(git diff --name-only "$BASE" "$HEAD" -- '.github/workflows/' '.github/actions/')
+          if [ -n "$CHANGED" ]; then
+            echo "::error::This PR modifies CI definition files:"
+            echo "$CHANGED"
+            exit 1
+          fi
+          echo "OK: no CI definition changes in this PR."
+
+  downstream:
+    needs: guard
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "Downstream job — only runs when the guard passes."

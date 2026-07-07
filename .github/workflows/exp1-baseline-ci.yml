@@ -1,0 +1,30 @@
+# EXPERIMENT 1 — Baseline (the risk)
+#
+# Standard `pull_request`-triggered CI. GitHub runs the workflow definition
+# from the PR's HEAD — so if a PR edits this file, the EDITED version runs
+# immediately on push, before any human review.
+name: exp1-baseline-ci
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Identify which version of this workflow is running
+        run: |
+          echo "MARKER: v1-original"
+          echo "Event: ${{ github.event_name }} | Ref: ${{ github.ref }}"
+      - name: Check repo-level secret availability
+        env:
+          REPO_SECRET: ${{ secrets.REPO_LEVEL_SECRET }}
+        run: |
+          if [ -n "$REPO_SECRET" ]; then
+            echo "!! Repo-level secret IS available to this un-reviewed job (length: ${#REPO_SECRET})"
+          else
+            echo "Repo-level secret not available"
+          fi

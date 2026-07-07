@@ -1,0 +1,34 @@
+# EXPERIMENT 3 — Human-gated privileged job (environment required reviewers)
+#
+# The `privileged` job targets the `privileged` environment, which is
+# configured with a required reviewer. The job — and the secrets scoped to
+# that environment — are withheld until a human approves the deployment.
+# Even if a PR edits this workflow, the edited version still stops and waits
+# at the environment gate before it can touch privileged secrets.
+name: exp3-environment-gated
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  unprivileged:
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "Unprivileged job — runs immediately, no secrets needed."
+
+  privileged:
+    runs-on: ubuntu-latest
+    environment: privileged
+    steps:
+      - name: Access environment-scoped secret
+        env:
+          PRIV_SECRET: ${{ secrets.PRIVILEGED_SECRET }}
+        run: |
+          echo "A human approved this run before it started."
+          if [ -n "$PRIV_SECRET" ]; then
+            echo "Privileged (environment-scoped) secret available (length: ${#PRIV_SECRET})"
+          else
+            echo "Privileged secret not available"
+          fi

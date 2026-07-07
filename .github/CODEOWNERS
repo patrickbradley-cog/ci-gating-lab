@@ -1,0 +1,5 @@
+# EXPERIMENT 5 — CODEOWNERS merge gate
+# Combined with a branch ruleset on main that requires code-owner review,
+# no change to CI definitions can MERGE without an owner's approval.
+# Gap: this gates the merge only — it does not stop the PR-time run (exp1).
+/.github/ @patrickbradley-cog

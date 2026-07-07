@@ -1,0 +1,22 @@
+# EXPERIMENT 2 — Workflow definition pinned to the default branch
+#
+# `pull_request_target` runs the workflow definition from the BASE ref (main),
+# not the PR branch. A PR that edits this file does NOT change what runs —
+# the edit only takes effect after it is reviewed and merged.
+#
+# SAFETY NOTE: never `checkout` the PR head and execute its code in a
+# pull_request_target workflow without sandboxing — the trigger runs with
+# base-repo permissions and secrets by design.
+name: exp2-pinned-to-main
+
+on:
+  pull_request_target:
+
+jobs:
+  pinned:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Identify which version of this workflow is running
+        run: |
+          echo "MARKER: v1-original (this text comes from the copy of this file on MAIN)"
+          echo "If a PR edited this workflow, you should still see v1-original here."
