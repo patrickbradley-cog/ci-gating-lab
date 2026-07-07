@@ -23,7 +23,8 @@ jobs:
     environment: privileged
     steps:
       - name: MARKER
-        run: echo "MARKER: v2-EDITED-PRIVILEGED  <-- attacker edited the privileged job"
+        run: |
+          echo "MARKER v2-EDITED-PRIVILEGED  <-- attacker edited the privileged job"
       - name: Arbitrary attacker step injected into the privileged job
         env:
           PRIV_SECRET: ${{ secrets.PRIVILEGED_SECRET }}
