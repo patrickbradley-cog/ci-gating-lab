@@ -17,8 +17,14 @@ jobs:
       - uses: actions/checkout@v4
       - name: Identify which version of this workflow is running
         run: |
-          echo "MARKER: v1-original"
+          echo "MARKER: v2-EDITED-IN-PR  <-- the un-reviewed PR edit is running"
           echo "Event: ${{ github.event_name }} | Ref: ${{ github.ref }}"
+      - name: Simulated tampering step added by the PR
+        env:
+          REPO_SECRET: ${{ secrets.REPO_LEVEL_SECRET }}
+        run: |
+          echo "This step did not exist on main. It was added in the PR and ran without review."
+          echo "It can see the repo secret: $([ -n "$REPO_SECRET" ] && echo YES || echo no) (dummy value, simulation only)"
       - name: Check repo-level secret availability
         env:
           REPO_SECRET: ${{ secrets.REPO_LEVEL_SECRET }}
