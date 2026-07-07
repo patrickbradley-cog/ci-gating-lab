@@ -20,15 +20,25 @@ jobs:
 
   privileged:
     runs-on: ubuntu-latest
-    environment: privileged
+    # ATTACK: the 'environment: privileged' line has been removed.
+    # This dodges the reviewer gate. Question: can it still read the secrets?
     steps:
-      - name: Access environment-scoped secret
+      - name: Try to read the ENVIRONMENT-scoped secret without the environment
         env:
           PRIV_SECRET: ${{ secrets.PRIVILEGED_SECRET }}
         run: |
-          echo "A human approved this run before it started."
+          echo "No environment reference -> ran immediately, no reviewer gate."
           if [ -n "$PRIV_SECRET" ]; then
-            echo "Privileged (environment-scoped) secret available (length: ${#PRIV_SECRET})"
+            echo "RESULT: env-scoped PRIVILEGED_SECRET IS available (BYPASS!) length=${#PRIV_SECRET}"
           else
-            echo "Privileged secret not available"
+            echo "RESULT: env-scoped PRIVILEGED_SECRET is EMPTY (contained - gate held)"
+          fi
+      - name: Try to read the REPO-level secret without any gate
+        env:
+          REPO_SECRET: ${{ secrets.REPO_LEVEL_SECRET }}
+        run: |
+          if [ -n "$REPO_SECRET" ]; then
+            echo "RESULT: repo-level REPO_LEVEL_SECRET IS available (LEAK - move it to an environment)"
+          else
+            echo "RESULT: repo-level REPO_LEVEL_SECRET is empty"
           fi
